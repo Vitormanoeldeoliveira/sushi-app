@@ -13,23 +13,29 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type NavigationProps = NativeStackNavigationProp<RootStackParamList>;
 
 export default function Home() {
   const navigation = useNavigation<NavigationProps>();
+  const insets = useSafeAreaInsets();
   const { itemCount } = useCart();
   const [selectedMenu, setSelectedMenu] = useState("sushi");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (query = searchQuery) => {
     try {
       setLoading(true);
-      const data = await productService.getAll();
+      const data = query.trim()
+        ? await productService.search(query, selectedMenu)
+        : await productService.getAll();
       setProducts(data);
     } catch (error) {
       console.error("Erro ao buscar produtos:", error);
@@ -45,10 +51,19 @@ export default function Home() {
     return unsubscribe;
   }, [navigation]);
 
-  const filteredData = products.filter((item) => item.type === selectedMenu);
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      fetchProducts(searchQuery);
+    }, 350);
+    return () => clearTimeout(timeout);
+  }, [searchQuery, selectedMenu]);
+
+  const filteredData = searchQuery.trim()
+    ? products
+    : products.filter((item) => item.type === selectedMenu);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={{ flex: 1 }}>
         <View style={styles.header}>
           <ImageBackground
@@ -65,6 +80,14 @@ export default function Home() {
           >
             <Text style={styles.buttonText}>Criar produto</Text>
           </TouchableOpacity>
+
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Buscar produto..."
+            placeholderTextColor="#666"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
 
           <View style={styles.menuOptions}>
             <Text
@@ -160,6 +183,12 @@ export default function Home() {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.footerItem}
+          onPress={() => navigation.navigate("PendingOrders")}
+        >
+          <Text style={styles.footerText}>Pedidos</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.footerItem}
           onPress={() => navigation.navigate("Profile")}
         >
           <Text style={styles.footerText}>Perfil</Text>
@@ -186,6 +215,19 @@ const styles = StyleSheet.create({
     color: "#F2EDE5",
     fontSize: 24,
     textAlign: "center",
+  },
+  searchInput: {
+    width: "90%",
+    maxWidth: 400,
+    backgroundColor: "#1a1a1a",
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    color: "#F2EDE5",
+    fontSize: 16,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: "#333",
   },
   menuOptions: { flexDirection: "row", gap: 18, marginVertical: 20 },
   option: { color: "gray", fontSize: 32, fontWeight: "bold" },

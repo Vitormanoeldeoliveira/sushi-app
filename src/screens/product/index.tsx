@@ -9,19 +9,20 @@ import { Image } from "expo-image";
 import {
   Alert,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type NavigationProps = NativeStackNavigationProp<RootStackParamList>;
 
 export default function ProductDetails() {
   const route = useRoute<any>();
   const navigation = useNavigation<NavigationProps>();
+  const insets = useSafeAreaInsets();
   const { product } = route.params;
   const { addItem } = useCart();
 
@@ -72,7 +73,12 @@ export default function ProductDetails() {
             contentFit="cover"
           />
 
-          <SafeAreaView style={styles.headerOverlay}>
+          <View
+            style={[
+              styles.headerOverlay,
+              { top: insets.top + 8, left: 20, right: 20 },
+            ]}
+          >
             <TouchableOpacity
               style={styles.roundButton}
               onPress={() => navigation.goBack()}
@@ -95,7 +101,7 @@ export default function ProductDetails() {
                 <Feather name="trash-2" size={20} color="#FF4444" />
               </TouchableOpacity>
             </View>
-          </SafeAreaView>
+          </View>
         </View>
 
         <View style={styles.infoContainer}>
@@ -115,7 +121,7 @@ export default function ProductDetails() {
         </View>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 20) }]}>
         <TouchableOpacity
           style={styles.cartButton}
           onPress={() => {
@@ -142,11 +148,9 @@ const styles = StyleSheet.create({
   image: { width: "100%", height: "100%", backgroundColor: "#111" },
   headerOverlay: {
     position: "absolute",
-    top: 10,
-    left: 25,
-    right: 25,
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
   },
   rightButtons: {
     flexDirection: "row",
@@ -196,7 +200,6 @@ const styles = StyleSheet.create({
     width: "100%",
     backgroundColor: "#000",
     padding: 20,
-    paddingBottom: 35,
     borderTopWidth: 1,
     borderTopColor: "#222",
   },

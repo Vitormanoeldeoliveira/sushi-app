@@ -12,8 +12,10 @@ import {
     View,
 } from "react-native";
 import { TextInputMask } from "react-native-masked-text";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { auth, database } from "@/src/services/connectionFireBase";
+import { registerFcmTokenWithBackend } from "@/src/services/notificationService";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { ref, set } from "firebase/database";
 
@@ -21,6 +23,7 @@ type NavigationProps = NativeStackNavigationProp<RootStackParamList>;
 
 export default function CreateUser() {
   const navigation = useNavigation<NavigationProps>();
+  const insets = useSafeAreaInsets();
 
   const [booleans, setBooleans] = useState({
     passScreen: false,
@@ -56,12 +59,14 @@ export default function CreateUser() {
       const user = userCredential.user;
 
       if (user) {
-        await set(ref(database, "users" + user.uid), {
+        await set(ref(database, `users/${user.uid}`), {
           uid: user.uid,
           nome,
           telefone,
           email,
         });
+
+        await registerFcmTokenWithBackend();
       }
 
       returnInfo("Usuário Cadastrado com sucesso");
@@ -113,7 +118,7 @@ export default function CreateUser() {
   }, [booleans.passScreen, navigation]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top + 16 }]}>
       <Text style={styles.title}>Cadastro</Text>
 
       <TextInput

@@ -1,15 +1,13 @@
 import { RootStackParamList } from "@/app";
+import { ScreenHeader } from "@/src/components/ScreenHeader";
 import { productService } from "@/src/services/productService";
-import { Feather } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useEffect, useState } from "react";
 import {
   Alert,
   Platform,
-  SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -64,8 +62,11 @@ export default function SaveProduct() {
         image: formValues.image || "placeholder.png",
       };
 
-      if (productToEdit) {
-        await productService.update(productToEdit.id, payload);
+      if (productToEdit?.id) {
+        await productService.update(productToEdit.id, {
+          ...payload,
+          uuid: productToEdit.uuid ?? productToEdit.id,
+        });
         Alert.alert("Sucesso", "Produto atualizado!");
       } else {
         await productService.create(payload);
@@ -81,18 +82,10 @@ export default function SaveProduct() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.navigate("Home")}
-        >
-          <Feather name="chevron-left" size={28} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>
-          {productToEdit ? "Editar" : "Novo"} Produto
-        </Text>
-        <View style={{ width: 44 }} />
-      </SafeAreaView>
+      <ScreenHeader
+        title={`${productToEdit ? "Editar" : "Novo"} produto`}
+        onBack={() => navigation.navigate("Home")}
+      />
 
       <ScrollView
         style={{ flex: 1, paddingHorizontal: 25 }}
@@ -183,29 +176,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#000",
-    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 25,
-    marginTop: 10,
-    marginBottom: 10,
-  },
-  backButton: {
-    backgroundColor: "#222",
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: "center",
-    alignItems: "center",
-    marginLeft: 10,
-  },
-  headerTitle: {
-    color: "#fff",
-    fontSize: 22,
-    fontWeight: "bold",
   },
   label: {
     color: "#B32121",

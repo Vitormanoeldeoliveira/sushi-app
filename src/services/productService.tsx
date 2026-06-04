@@ -1,36 +1,34 @@
-import { get, push, ref, remove, update } from "firebase/database";
 import { Product } from "../model/Product";
-import { database } from "./connectionFireBase";
+import { apiDelete, apiGet, apiPatch, apiPost } from "./apiClient";
 
 export const productService = {
-  async create(product: Product) {
-    const productRef = ref(database, "products");
-    await push(productRef, product);
+  async create(product: Omit<Product, "id" | "uuid">): Promise<Product> {
+    return apiPost<Product>("/api/products", product, true);
   },
 
   async getAll(): Promise<Product[]> {
-    const snapshot = await get(ref(database, "products"));
-    const data = snapshot.val();
-
-    const products: Product[] = [];
-
-    for (let id in data) {
-      products.push({
-        id,
-        ...data[id],
-      });
-    }
-
-    return products;
+    return apiGet<Product[]>("/api/products");
   },
 
-  async update(id: string, product: Product) {
-    const productRef = ref(database, `products/${id}`);
-    await update(productRef, product);
+  async search(query: string, type?: string): Promise<Product[]> {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (type) params.set("type", type);
+    const qs = params.toString();
+    return apiGet<Product[]>(
+      `/api/products/search${qs ? `?${qs}` : ""}`,
+    );
+  },
+
+  async update(id: string, product: Partial<Product>) {
+    return apiPatch<{ success: boolean }>(
+      `/api/products/${id}`,
+      product,
+      true,
+    );
   },
 
   async delete(id: string) {
-    const productRef = ref(database, `products/${id}`);
-    await remove(productRef);
+    return apiDelete<{ success: boolean }>(`/api/products/${id}`, true);
   },
 };

@@ -1,50 +1,70 @@
-# Welcome to your Expo app 👋
+# Sushi App — monorepo
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Este repositório contém **dois projetos independentes**:
 
-## Get started
+| Projeto | Pasta | Stack |
+|---------|-------|-------|
+| **Frontend** | raiz (`/`) | Expo / React Native |
+| **Backend** | `/backend` | Node.js + Express + Firebase Admin |
 
-1. Install dependencies
+## Início rápido
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### 1. Backend
 
 ```bash
-npm run reset-project
+cd backend
+cp .env.example .env
+# Baixe serviceAccountKey.json do Firebase Console e coloque em backend/
+npm install
+npm run dev
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 2. Frontend
 
-## Learn more
+```bash
+# na raiz do repositório
+cp .env.example .env
+npm install
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Configure `EXPO_PUBLIC_API_URL` no `.env`:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- **Web / iOS simulador:** `http://localhost:3000`
+- **Emulador Android:** `http://10.0.2.2:3000`
+- **Celular físico:** IP da sua máquina na rede, ex. `http://192.168.1.10:3000`
 
-## Join the community
+### 3. Notificações FCM (Android)
 
-Join our community of developers creating universal apps.
+1. No [Firebase Console](https://console.firebase.google.com), baixe `google-services.json` do app Android.
+2. Coloque na raiz do frontend: `./google-services.json`
+3. Faça login no app para registrar o token FCM no backend.
+4. Ao finalizar um pedido, o backend envia a notificação push via FCM.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Para build nativo (não Expo Go), use `npx expo prebuild` ou EAS Build. No `app.json`, adicione em `expo.android`:
+
+```json
+"googleServicesFile": "./google-services.json"
+```
+
+O FCM **não funciona no Expo Go**; é necessário development build ou APK/IPA.
+
+## Funcionalidades
+
+- Carrinho com **limpar tudo**, cupons e checkout
+- **Busca** de produtos na home
+- **Frete** calculado pela API (valor menor em Jales, maior em outras cidades)
+- **Push notifications** via Firebase Cloud Messaging ao confirmar pedido
+
+## Estrutura do frontend
+
+- `app/` — entrada Expo Router + navegação
+- `src/screens/` — telas
+- `src/services/` — cliente HTTP (`apiClient`) + Auth Firebase local
+- `src/context/CartContext.tsx` — estado do carrinho
+
+O frontend mantém **Firebase Auth** no dispositivo; produtos, pedidos, endereços e frete passam pela API.
+
+## Estrutura do backend
+
+Ver [backend/README.md](./backend/README.md).

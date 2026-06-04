@@ -1,5 +1,6 @@
 import { RootStackParamList } from "@/app";
 import { auth } from "@/src/services/connectionFireBase";
+import { registerFcmTokenWithBackend } from "@/src/services/notificationService";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ImageBackground } from "expo-image";
@@ -40,6 +41,7 @@ export default function Login() {
 
     try {
       await signInWithEmailAndPassword(auth, email, senha);
+      await registerFcmTokenWithBackend();
       navigation.navigate("Home");
     } catch (e) {
       returnInfo(`Erro: ${e}`);

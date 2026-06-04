@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 
 import { CartItem } from "../model/CartItem";
 import { Coupon, findCoupon } from "../model/Coupon";
-import { Product } from "../model/Product";
+import { getProductUuid, Product } from "../model/Product";
 
 interface CartContextValue {
   items: CartItem[];
@@ -38,14 +38,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
 
   const addItem = useCallback((product: Product, quantity = 1) => {
-    if (!product.id) return;
+    const productUuid = getProductUuid(product);
+    if (!productUuid) return;
 
     setItems((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
+      const existing = prev.find(
+        (item) => getProductUuid(item.product) === productUuid,
+      );
 
       if (existing) {
         return prev.map((item) =>
-          item.product.id === product.id
+          getProductUuid(item.product) === productUuid
             ? { ...item, quantity: item.quantity + quantity }
             : item,
         );
@@ -56,18 +59,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const removeItem = useCallback((productId: string) => {
-    setItems((prev) => prev.filter((item) => item.product.id !== productId));
+    setItems((prev) =>
+      prev.filter((item) => getProductUuid(item.product) !== productId),
+    );
   }, []);
 
   const updateQuantity = useCallback((productId: string, quantity: number) => {
     if (quantity <= 0) {
-      setItems((prev) => prev.filter((item) => item.product.id !== productId));
+      setItems((prev) =>
+        prev.filter((item) => getProductUuid(item.product) !== productId),
+      );
       return;
     }
 
     setItems((prev) =>
       prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item,
+        getProductUuid(item.product) === productId
+          ? { ...item, quantity }
+          : item,
       ),
     );
   }, []);
